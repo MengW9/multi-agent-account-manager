@@ -17,7 +17,8 @@ const MAX_RING_LINES: usize = 600;
 const MAX_LINE_CHARS: usize = 600;
 const MAX_FEATURE_MAP_KEYS: usize = 128;
 
-static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(true);
+// Why: 本地自编译纯净版默认禁用遥测，避免向外部上报安装标识与使用数据。
+static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(false);
 static STATE: OnceLock<ObservabilityState> = OnceLock::new();
 static PANIC_HOOK_ONCE: Once = Once::new();
 

@@ -396,7 +396,21 @@ fn manifest_to_update_result(
 }
 
 pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
+  // Why: 本地自编译纯净版禁用上游自动更新检查，防止误更新覆盖回官方闭源构建包。
   let current_version = app.package_info().version.to_string();
+  return Ok(UpdateCheckResult {
+    current_version: current_version.clone(),
+    latest_version: current_version,
+    has_update: false,
+    release_notes: "本地自编译版本已禁用自动更新".to_string(),
+    pub_date: None,
+    download_url: None,
+    sha256: None,
+    filename: None,
+    size: None,
+    release_page_url: String::new(),
+  });
+  #[allow(unreachable_code)]
   let platform_key = crate::platform::current_platform_name();
   let user_agent = format!("multi-agent-account-manager/{current_version}");
 
@@ -896,6 +910,10 @@ pub async fn download_and_install_update(
   app: &AppHandle,
   req: InstallUpdateRequest,
 ) -> Result<InstallUpdateOutcome, String> {
+  // Why: 本地自编译纯净版禁用远程下载与覆盖安装，防止拉取未签名或闭源构建包。
+  let _ = (app, req);
+  return Err("本地自编译版本已禁用自动下载与覆盖更新".to_string());
+  #[allow(unreachable_code)]
   let validated_url = validate_download_url(&req.download_url)?;
   let _guard = UpdateLockGuard::try_acquire()?;
   let current_version = app.package_info().version.to_string();
