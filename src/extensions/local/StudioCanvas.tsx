@@ -21,18 +21,24 @@ import {
   STUDIO_NODE_META,
   STUDIO_NODE_ORDER,
   makeStudioId,
+  type StudioAsset,
+  type StudioCapability,
   type StudioFlowEdge,
   type StudioFlowNode,
   type StudioNodeData,
   type StudioNodeKind,
   type StudioProject,
+  type StudioTaskRecord,
 } from "./studioTypes";
-import "./studio.css";
 
 interface StudioCanvasProps {
   project: StudioProject;
   accounts: AccountRecord[];
+  capabilities: StudioCapability[];
+  assets: StudioAsset[];
+  onBack: () => void;
   onProjectChange: (next: StudioProject) => void;
+  onTaskRecorded: (task: StudioTaskRecord) => void;
   onNotify: (msg: string) => void;
   onImportProjectJson: (proj: StudioProject) => void;
 }
@@ -73,7 +79,10 @@ function StudioNodeView({ data, selected }: NodeProps<StudioFlowNode>) {
         <div className="diehao-studio-node-preview">
           {data.output
             ? data.output
-            : data.prompt || (data.kind === "asset" ? data.imageName || "点击右侧选择本地图片" : "点击右侧配置内容")}
+            : data.prompt ||
+              (data.kind === "asset"
+                ? data.imageName || "点击右侧选择本地图片"
+                : "点击右侧配置内容")}
         </div>
         {(data.aspectRatio || data.durationSecs || accountLabel) && (
           <div className="diehao-studio-node-meta">
@@ -104,7 +113,11 @@ const NODE_TYPES = { studioNode: StudioNodeView };
 export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   project,
   accounts,
+  capabilities,
+  assets,
+  onBack,
   onProjectChange,
+  onTaskRecorded,
   onNotify,
   onImportProjectJson,
 }) => {
@@ -115,7 +128,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const lastProjectIdRef = useRef<string>(project.id);
 
-  // Why: 切换左侧画布项目时重置 ReactFlow 内部节点/连线状态，避免不同项目串数据。
+  // Why: 切换画布项目时重置内部节点与连线状态，避免不同项目串数据。
   useEffect(() => {
     if (lastProjectIdRef.current !== project.id) {
       lastProjectIdRef.current = project.id;
@@ -125,11 +138,17 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
     }
   }, [project.id, project.nodes, project.edges, setNodes, setEdges]);
 
-  // Why: 将节点拖动/连线/删除等变化实时持久化回 localStorage。
+  // Why: 实时将节点/连线改动持久化，并递增版本号便于工作台首页展示。
   useEffect(() => {
     if (lastProjectIdRef.current !== project.id) return;
     if (nodes !== project.nodes || edges !== project.edges) {
-      onProjectChange({ ...project, nodes, edges, updatedAt: Date.now() });
+      onProjectChange({
+        ...project,
+        nodes,
+        edges,
+        version: (project.version ?? 1) + (nodes.length !== project.nodes.length || edges.length !== project.edges.length ? 1 : 0),
+        updatedAt: Date.now(),
+      });
     }
   }, [nodes, edges]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -220,6 +239,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
         const node = workingNodes.find((n) => n.id === nodeId);
         if (!node) continue;
 
+        const startedAt = Date.now();
         workingNodes = workingNodes.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, status: "running", error: undefined } } : n
         );
@@ -234,6 +254,16 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
               : n
           );
           setNodes(workingNodes);
+          onTaskRecorded({
+            id: makeStudioId("task"),
+            projectId: project.id,
+            projectName: project.name,
+            nodeTitle: node.data.title,
+            status: "done",
+            summary: out.slice(0, 180),
+            createdAt: Date.now(),
+            durationMs: Date.now() - startedAt,
+          });
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           workingNodes = workingNodes.map((n) =>
@@ -242,6 +272,16 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
               : n
           );
           setNodes(workingNodes);
+          onTaskRecorded({
+            id: makeStudioId("task"),
+            projectId: project.id,
+            projectName: project.name,
+            nodeTitle: node.data.title,
+            status: "error",
+            summary: message,
+            createdAt: Date.now(),
+            durationMs: Date.now() - startedAt,
+          });
           onNotify(`节点「${node.data.title}」执行失败：${message}`);
           return;
         }
@@ -250,27 +290,48 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
     } finally {
       setIsRunning(false);
     }
-  }, [isRunning, nodes, edges, setNodes, onNotify]);
+  }, [isRunning, nodes, edges, setNodes, onNotify, onTaskRecorded, project.id, project.name]);
 
   const handleRunSingleNode = useCallback(
     async (node: StudioFlowNode) => {
       if (isRunning) return;
       setIsRunning(true);
+      const startedAt = Date.now();
       patchNodeData(node.id, { status: "running", error: undefined });
       try {
         const outputs = new Map<string, string>();
         const out = await runSingleStudioNode(node, nodes, edges, outputs);
         patchNodeData(node.id, { status: "done", output: out, error: undefined });
+        onTaskRecorded({
+          id: makeStudioId("task"),
+          projectId: project.id,
+          projectName: project.name,
+          nodeTitle: node.data.title,
+          status: "done",
+          summary: out.slice(0, 180),
+          createdAt: Date.now(),
+          durationMs: Date.now() - startedAt,
+        });
         onNotify(`节点「${node.data.title}」执行完成`);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         patchNodeData(node.id, { status: "error", error: message });
+        onTaskRecorded({
+          id: makeStudioId("task"),
+          projectId: project.id,
+          projectName: project.name,
+          nodeTitle: node.data.title,
+          status: "error",
+          summary: message,
+          createdAt: Date.now(),
+          durationMs: Date.now() - startedAt,
+        });
         onNotify(`执行失败：${message}`);
       } finally {
         setIsRunning(false);
       }
     },
-    [isRunning, patchNodeData, nodes, edges, onNotify]
+    [isRunning, patchNodeData, nodes, edges, onNotify, onTaskRecorded, project.id, project.name]
   );
 
   const handleExportJson = useCallback(() => {
@@ -302,6 +363,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           onImportProjectJson({
             id: makeStudioId("proj"),
             name: parsed.name || file.name.replace(/\.json$/i, ""),
+            version: typeof parsed.version === "number" ? parsed.version : 1,
             updatedAt: Date.now(),
             nodes: parsed.nodes,
             edges: parsed.edges,
@@ -338,13 +400,31 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
       ? `${selectedNode.data.providerId}:${selectedNode.data.accountUuid}`
       : "";
 
+  const matchingCaps = useMemo(() => {
+    if (!selectedNode) return [];
+    return capabilities.filter((c) => c.kind === selectedNode.data.kind);
+  }, [capabilities, selectedNode]);
+
+  const imageAssets = useMemo(
+    () => assets.filter((a) => a.kind === "image" && a.dataUrl),
+    [assets]
+  );
+
   return (
     <div className="diehao-studio-root">
       <div className="diehao-studio-toolbar">
         <div className="diehao-studio-toolbar-group">
+          <button
+            type="button"
+            className="diehao-studio-btn"
+            onClick={onBack}
+          >
+            ← 返回工作台
+          </button>
           <span className="diehao-studio-title" title={project.name}>
             {project.name}
           </span>
+          <span className="diehao-wb-pill gray">v{project.version ?? 1}</span>
           {STUDIO_NODE_ORDER.map((kind) => (
             <button
               key={kind}
@@ -357,11 +437,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           ))}
         </div>
         <div className="diehao-studio-toolbar-group">
-          <button
-            type="button"
-            className="diehao-studio-btn"
-            onClick={handleAutoLayout}
-          >
+          <button type="button" className="diehao-studio-btn" onClick={handleAutoLayout}>
             自动排版
           </button>
           <button
@@ -371,11 +447,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           >
             导入
           </button>
-          <button
-            type="button"
-            className="diehao-studio-btn"
-            onClick={handleExportJson}
-          >
+          <button type="button" className="diehao-studio-btn" onClick={handleExportJson}>
             导出
           </button>
           <button
@@ -410,9 +482,14 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
             fitView
             deleteKeyCode={["Backspace", "Delete"]}
           >
-            <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} />
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={18}
+              size={1.2}
+              color="#cbd5e1"
+            />
             <Controls />
-            <MiniMap pannable zoomable />
+            <MiniMap pannable zoomable nodeColor="#94a3b8" maskColor="rgba(241,245,249,0.72)" />
           </ReactFlow>
         </div>
 
@@ -438,6 +515,28 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
                   accept="image/*"
                   onChange={(e) => handleAssetImagePick(selectedNode.id, e)}
                 />
+                {imageAssets.length > 0 && (
+                  <select
+                    className="diehao-studio-select"
+                    value=""
+                    onChange={(e) => {
+                      const picked = imageAssets.find((a) => a.id === e.target.value);
+                      if (picked && picked.dataUrl) {
+                        patchNodeData(selectedNode.id, {
+                          imageName: picked.name,
+                          imageDataUrl: picked.dataUrl,
+                        });
+                      }
+                    }}
+                  >
+                    <option value="">-- 从素材库选择 --</option>
+                    {imageAssets.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {selectedNode.data.imageDataUrl && (
                   <img
                     src={selectedNode.data.imageDataUrl}
@@ -452,38 +551,66 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
             {(selectedNode.data.kind === "ai_write" ||
               selectedNode.data.kind === "ai_image" ||
               selectedNode.data.kind === "ai_video") && (
-              <div className="diehao-studio-field">
-                <label>绑定执行账号</label>
-                <select
-                  className="diehao-studio-select"
-                  value={boundAccountKey}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (!val) {
-                      patchNodeData(selectedNode.id, {
-                        providerId: undefined,
-                        accountUuid: undefined,
-                      });
-                      return;
-                    }
-                    const [providerId, ...rest] = val.split(":");
-                    patchNodeData(selectedNode.id, {
-                      providerId,
-                      accountUuid: rest.join(":"),
-                    });
-                  }}
-                >
-                  <option value="">-- 请选择已登录账号 --</option>
-                  {accounts.map((acc) => (
-                    <option
-                      key={`${acc.providerId}:${acc.uuid}`}
-                      value={`${acc.providerId}:${acc.uuid}`}
+              <>
+                {matchingCaps.length > 0 && (
+                  <div className="diehao-studio-field">
+                    <label>快捷套用能力池预设</label>
+                    <select
+                      className="diehao-studio-select"
+                      value=""
+                      onChange={(e) => {
+                        const cap = matchingCaps.find((c) => c.id === e.target.value);
+                        if (!cap) return;
+                        patchNodeData(selectedNode.id, {
+                          providerId: cap.providerId,
+                          accountUuid: cap.accountUuid,
+                          aspectRatio: cap.aspectRatio ?? selectedNode.data.aspectRatio,
+                          durationSecs: cap.durationSecs ?? selectedNode.data.durationSecs,
+                        });
+                      }}
                     >
-                      [{acc.providerId}] {acc.alias || acc.uuid.slice(0, 8)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                      <option value="">-- 选择能力预设 --</option>
+                      {matchingCaps.map((cap) => (
+                        <option key={cap.id} value={cap.id}>
+                          {cap.name}（{cap.accountLabel}）
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="diehao-studio-field">
+                  <label>绑定执行账号</label>
+                  <select
+                    className="diehao-studio-select"
+                    value={boundAccountKey}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) {
+                        patchNodeData(selectedNode.id, {
+                          providerId: undefined,
+                          accountUuid: undefined,
+                        });
+                        return;
+                      }
+                      const [providerId, ...rest] = val.split(":");
+                      patchNodeData(selectedNode.id, {
+                        providerId,
+                        accountUuid: rest.join(":"),
+                      });
+                    }}
+                  >
+                    <option value="">-- 请选择已登录账号 --</option>
+                    {accounts.map((acc) => (
+                      <option
+                        key={`${acc.providerId}:${acc.uuid}`}
+                        value={`${acc.providerId}:${acc.uuid}`}
+                      >
+                        [{acc.providerId}] {acc.alias || acc.uuid.slice(0, 8)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
             )}
 
             {(selectedNode.data.kind === "ai_image" ||

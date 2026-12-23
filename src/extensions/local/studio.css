@@ -1,11 +1,362 @@
+/* Why: 挂载点本身必须用 flex:1 + min-height:0 撑满 .wx-stage-primary，彻底消除底部留白。 */
+#diehao-open-studio-mount {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.diehao-wb-shell {
+  --st-bg: var(--wx-stage-bg, #f6f8fc);
+  --st-surface: #ffffff;
+  --st-surface-soft: #f1f5f9;
+  --st-border: var(--wx-border, rgba(15, 23, 42, 0.1));
+  --st-text: var(--wx-text, #0f172a);
+  --st-sub: var(--wx-text-sub, #64748b);
+  --st-primary: #2563eb;
+  --st-primary-hover: #1d4ed8;
+  --st-primary-soft: rgba(37, 99, 235, 0.12);
+
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--st-bg);
+  color: var(--st-text);
+  font-family: inherit;
+  overflow: hidden;
+}
+
+/* 左侧创作工作台二级导航 */
+.diehao-wb-sidebar {
+  width: 196px;
+  flex-shrink: 0;
+  background: var(--st-surface);
+  border-right: 1px solid var(--st-border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diehao-wb-sidebar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--st-sub);
+  padding: 2px 10px 10px;
+}
+
+.diehao-wb-nav-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.diehao-wb-nav-btn:hover {
+  background: var(--st-surface-soft);
+}
+
+.diehao-wb-nav-btn.active {
+  background: var(--st-primary-soft);
+  color: var(--st-primary);
+  font-weight: 600;
+}
+
+.diehao-wb-nav-count {
+  font-size: 11px;
+  color: var(--st-sub);
+  font-weight: 500;
+}
+
+/* 右侧主内容区 */
+.diehao-wb-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.diehao-wb-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.diehao-wb-header h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--st-text);
+  letter-spacing: -0.01em;
+}
+
+.diehao-wb-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--st-sub);
+}
+
+.diehao-wb-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diehao-wb-btn {
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: var(--st-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.diehao-wb-btn:hover:not(:disabled) {
+  background: var(--st-surface-soft);
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+.diehao-wb-btn.primary {
+  background: var(--st-primary);
+  border-color: var(--st-primary);
+  color: #ffffff;
+}
+
+.diehao-wb-btn.primary:hover:not(:disabled) {
+  background: var(--st-primary-hover);
+}
+
+.diehao-wb-btn.soft {
+  background: var(--st-surface-soft);
+  border-color: transparent;
+}
+
+.diehao-wb-btn.danger {
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.28);
+}
+
+.diehao-wb-btn.danger:hover:not(:disabled) {
+  background: rgba(225, 29, 72, 0.08);
+}
+
+.diehao-wb-btn.sm {
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.diehao-wb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 应用卡片行 */
+.diehao-wb-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 380px));
+  gap: 16px;
+}
+
+.diehao-wb-card {
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.diehao-wb-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diehao-wb-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--st-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diehao-wb-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--st-primary-soft);
+  color: var(--st-primary);
+  white-space: nowrap;
+}
+
+.diehao-wb-pill.green {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.diehao-wb-pill.gray {
+  background: var(--st-surface-soft);
+  color: var(--st-sub);
+}
+
+.diehao-wb-pill.red {
+  background: rgba(225, 29, 72, 0.12);
+  color: #e11d48;
+}
+
+.diehao-wb-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--st-sub);
+  flex: 1;
+}
+
+.diehao-wb-card-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* 最近画布项目区 */
+.diehao-wb-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.diehao-wb-section-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--st-text);
+}
+
+.diehao-wb-proj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.diehao-wb-proj-card {
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 13px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.diehao-wb-proj-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--st-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diehao-wb-proj-meta {
+  font-size: 12px;
+  color: var(--st-sub);
+}
+
+.diehao-wb-search {
+  max-width: 300px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: var(--st-text);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.diehao-wb-search:focus {
+  border-color: var(--st-primary);
+}
+
+.diehao-wb-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.diehao-wb-input,
+.diehao-wb-select {
+  border: 1px solid var(--st-border);
+  background: var(--st-surface-soft);
+  color: var(--st-text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.diehao-wb-empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--st-sub);
+  font-size: 13px;
+  background: var(--st-surface);
+  border: 1px dashed var(--st-border);
+  border-radius: 12px;
+}
+
+/* 无限画布编辑器（浅色与宿主统一） */
 .diehao-studio-root {
   display: flex;
   flex-direction: column;
+  flex: 1;
   width: 100%;
   height: 100%;
-  min-height: 520px;
-  background: var(--bg-canvas, #0f172a);
-  color: var(--text-primary, #e2e8f0);
+  min-width: 0;
+  min-height: 0;
+  background: #f8fafc;
+  color: #0f172a;
   position: relative;
   overflow: hidden;
   font-family: inherit;
@@ -17,10 +368,11 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  background: var(--bg-panel, rgba(15, 23, 42, 0.92));
-  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+  background: #ffffff;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
   flex-wrap: wrap;
   z-index: 5;
+  flex-shrink: 0;
 }
 
 .diehao-studio-toolbar-group {
@@ -33,20 +385,21 @@
 .diehao-studio-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
-  margin-right: 6px;
-  max-width: 240px;
+  color: #0f172a;
+  margin-right: 4px;
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .diehao-studio-btn {
-  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
-  background: rgba(30, 41, 59, 0.72);
-  color: #e2e8f0;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #1e293b;
   font-size: 12px;
-  padding: 4px 10px;
+  font-weight: 500;
+  padding: 5px 10px;
   border-radius: 7px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -54,8 +407,8 @@
 }
 
 .diehao-studio-btn:hover:not(:disabled) {
-  background: rgba(51, 65, 85, 0.9);
-  border-color: rgba(148, 163, 184, 0.5);
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.24);
 }
 
 .diehao-studio-btn:disabled {
@@ -65,9 +418,8 @@
 
 .diehao-studio-btn.primary {
   background: #2563eb;
-  border-color: #3b82f6;
+  border-color: #2563eb;
   color: #ffffff;
-  font-weight: 500;
 }
 
 .diehao-studio-btn.primary:hover:not(:disabled) {
@@ -75,17 +427,18 @@
 }
 
 .diehao-studio-btn.danger {
-  border-color: rgba(244, 63, 94, 0.45);
-  color: #fda4af;
+  border-color: rgba(225, 29, 72, 0.35);
+  color: #e11d48;
 }
 
 .diehao-studio-btn.danger:hover:not(:disabled) {
-  background: rgba(244, 63, 94, 0.18);
+  background: rgba(225, 29, 72, 0.08);
 }
 
 .diehao-studio-body {
   display: flex;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   position: relative;
 }
@@ -99,17 +452,17 @@
 
 .diehao-studio-node {
   width: 232px;
-  border-radius: 11px;
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  color: #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  color: #0f172a;
   overflow: hidden;
 }
 
 .diehao-studio-node.selected {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35), 0 10px 26px rgba(0, 0, 0, 0.42);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25), 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
 .diehao-studio-node-head {
@@ -117,9 +470,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 7px 10px;
-  background: rgba(30, 41, 59, 0.88);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 8px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .diehao-studio-node-badge {
@@ -128,7 +481,7 @@
   letter-spacing: 0.04em;
   padding: 2px 6px;
   border-radius: 999px;
-  color: #0f172a;
+  color: #ffffff;
 }
 
 .diehao-studio-node-title {
@@ -145,16 +498,16 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #64748b;
+  background: #cbd5e1;
 }
 
 .diehao-studio-status-dot.running {
   background: #f59e0b;
-  box-shadow: 0 0 8px #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
 }
 
 .diehao-studio-status-dot.done {
-  background: #22c55e;
+  background: #10b981;
 }
 
 .diehao-studio-status-dot.error {
@@ -171,7 +524,7 @@
 .diehao-studio-node-preview {
   font-size: 11px;
   line-height: 1.45;
-  color: #cbd5e1;
+  color: #475569;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -184,7 +537,7 @@
   height: 84px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(15, 23, 42, 0.1);
 }
 
 .diehao-studio-node-meta {
@@ -197,14 +550,14 @@
   font-size: 10px;
   padding: 1px 6px;
   border-radius: 5px;
-  background: rgba(51, 65, 85, 0.8);
-  color: #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .diehao-studio-node-error {
   font-size: 10px;
-  color: #fca5a5;
-  background: rgba(127, 29, 29, 0.35);
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.08);
   border-radius: 5px;
   padding: 4px 6px;
 }
@@ -212,9 +565,9 @@
 .diehao-studio-inspector {
   width: 300px;
   flex-shrink: 0;
-  background: rgba(15, 23, 42, 0.96);
-  border-left: 1px solid rgba(148, 163, 184, 0.22);
-  padding: 12px;
+  background: #ffffff;
+  border-left: 1px solid rgba(15, 23, 42, 0.1);
+  padding: 14px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -225,8 +578,8 @@
 .diehao-studio-inspector h4 {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
-  color: #f8fafc;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .diehao-studio-field {
@@ -237,7 +590,8 @@
 
 .diehao-studio-field label {
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
+  font-weight: 500;
 }
 
 .diehao-studio-input,
@@ -246,9 +600,9 @@
   width: 100%;
   box-sizing: border-box;
   border-radius: 7px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(30, 41, 59, 0.85);
-  color: #f1f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: #f8fafc;
+  color: #0f172a;
   font-size: 12px;
   padding: 6px 8px;
   font-family: inherit;
@@ -261,8 +615,8 @@
 }
 
 .diehao-studio-output {
-  background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 7px;
   padding: 8px;
   font-size: 11px;
@@ -271,57 +625,10 @@
   word-break: break-word;
   max-height: 200px;
   overflow-y: auto;
-  color: #e2e8f0;
+  color: #1e293b;
 }
 
 .diehao-studio-row {
   display: flex;
   gap: 6px;
-}
-
-.diehao-studio-list-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  margin-bottom: 4px;
-  font-size: 12px;
-}
-
-.diehao-studio-list-item:hover {
-  background: rgba(148, 163, 184, 0.12);
-}
-
-.diehao-studio-list-item.active {
-  background: rgba(37, 99, 235, 0.22);
-  border-color: rgba(96, 165, 250, 0.45);
-}
-
-.diehao-studio-list-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.diehao-studio-list-count {
-  font-size: 10px;
-  color: #94a3b8;
-}
-
-.diehao-studio-list-del {
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  cursor: pointer;
-  font-size: 12px;
-  padding: 0 4px;
-}
-
-.diehao-studio-list-del:hover {
-  color: #fb7185;
 }
