@@ -73,6 +73,8 @@ export interface DesktopExtensionCommandItem {
 
 export interface DesktopExtension {
   id: string;
+  // Why: 开源自研扩展可显式标记 isPro: false，避免误开启未实现的闭源 Pro 入口（如 API 网关/自动化任务）。
+  isPro?: boolean;
   preservedInputIds?: string[];
   desktopTabs?: DesktopExtensionTab[];
   init?(host: DesktopExtensionHost): void;
@@ -121,7 +123,7 @@ export function getDesktopExtensions(): readonly DesktopExtension[] {
 }
 
 export function hasProExtensions(): boolean {
-  return loadedExtensions.length > 0;
+  return loadedExtensions.some((ext) => ext.isPro !== false);
 }
 
 export function getDesktopExtensionTabs(): DesktopExtensionTab[] {

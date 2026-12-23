@@ -1,0 +1,327 @@
+.diehao-studio-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  background: var(--bg-canvas, #0f172a);
+  color: var(--text-primary, #e2e8f0);
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.diehao-studio-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-panel, rgba(15, 23, 42, 0.92));
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+  flex-wrap: wrap;
+  z-index: 5;
+}
+
+.diehao-studio-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.diehao-studio-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #f1f5f9);
+  margin-right: 6px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diehao-studio-btn {
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+  background: rgba(30, 41, 59, 0.72);
+  color: #e2e8f0;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.diehao-studio-btn:hover:not(:disabled) {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(148, 163, 184, 0.5);
+}
+
+.diehao-studio-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.diehao-studio-btn.primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.diehao-studio-btn.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.diehao-studio-btn.danger {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.diehao-studio-btn.danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.18);
+}
+
+.diehao-studio-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.diehao-studio-canvas-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.diehao-studio-node {
+  width: 232px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+.diehao-studio-node.selected {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35), 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.diehao-studio-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  background: rgba(30, 41, 59, 0.88);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.diehao-studio-node-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #0f172a;
+}
+
+.diehao-studio-node-title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diehao-studio-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #64748b;
+}
+
+.diehao-studio-status-dot.running {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+.diehao-studio-status-dot.done {
+  background: #22c55e;
+}
+
+.diehao-studio-status-dot.error {
+  background: #ef4444;
+}
+
+.diehao-studio-node-body {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diehao-studio-node-preview {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.diehao-studio-node-thumb {
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.diehao-studio-node-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.diehao-studio-chip {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(51, 65, 85, 0.8);
+  color: #cbd5e1;
+}
+
+.diehao-studio-node-error {
+  font-size: 10px;
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.35);
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+
+.diehao-studio-inspector {
+  width: 300px;
+  flex-shrink: 0;
+  background: rgba(15, 23, 42, 0.96);
+  border-left: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 4;
+}
+
+.diehao-studio-inspector h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.diehao-studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diehao-studio-field label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.diehao-studio-input,
+.diehao-studio-textarea,
+.diehao-studio-select {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  font-size: 12px;
+  padding: 6px 8px;
+  font-family: inherit;
+}
+
+.diehao-studio-textarea {
+  min-height: 82px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.diehao-studio-output {
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+  color: #e2e8f0;
+}
+
+.diehao-studio-row {
+  display: flex;
+  gap: 6px;
+}
+
+.diehao-studio-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.diehao-studio-list-item:hover {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.diehao-studio-list-item.active {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+.diehao-studio-list-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diehao-studio-list-count {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.diehao-studio-list-del {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.diehao-studio-list-del:hover {
+  color: #fb7185;
+}
