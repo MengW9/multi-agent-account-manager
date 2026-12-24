@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { AccountRecord } from "../../types";
 import { StudioCanvas } from "./StudioCanvas";
 import {
@@ -18,9 +18,12 @@ import "./studio.css";
 
 interface StudioWorkbenchProps {
   initialStore: StudioStore;
+  initialSection: StudioWorkbenchSection;
+  initialEditingProjectId: string | null;
   accounts: AccountRecord[];
   onStoreChange: (next: StudioStore) => void;
-  onNotify: (msg: string) => void;
+  onSectionChange: (next: StudioWorkbenchSection) => void;
+  onEditingProjectChange: (nextId: string | null) => void;
   onJumpToChats: () => void;
 }
 
@@ -34,17 +37,54 @@ const NAV_ITEMS: Array<{ id: StudioWorkbenchSection; label: string }> = [
 
 export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
   initialStore,
+  initialSection,
+  initialEditingProjectId,
   accounts,
   onStoreChange,
-  onNotify,
+  onSectionChange,
+  onEditingProjectChange,
   onJumpToChats,
 }) => {
   const [store, setStore] = useState<StudioStore>(initialStore);
-  const [section, setSection] = useState<StudioWorkbenchSection>("apps");
-  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [section, setSectionState] = useState<StudioWorkbenchSection>(initialSection);
+  const [editingProjectId, setEditingProjectIdState] = useState<string | null>(
+    initialEditingProjectId
+  );
   const [searchText, setSearchText] = useState("");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const assetImageRef = useRef<HTMLInputElement | null>(null);
+
+  const setSection = (next: StudioWorkbenchSection) => {
+    setSectionState(next);
+    onSectionChange(next);
+  };
+
+  const setEditingProjectId = (nextId: string | null) => {
+    setEditingProjectIdState(nextId);
+    onEditingProjectChange(nextId);
+  };
+
+  // Why: 不能调用宿主 ctx.showToast，因为宿主会触发整页 innerHTML 重绘并销毁 React 挂载点导致跳回首页。
+  const onNotify = (msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 2400);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   // 能力池表单状态
   const [capName, setCapName] = useState("");
@@ -270,6 +310,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
             setEditingProjectId(proj.id);
           }}
         />
+        {toastMsg && <div className="diehao-wb-toast">{toastMsg}</div>}
       </div>
     );
   }
@@ -813,6 +854,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           </>
         )}
       </div>
+      {toastMsg && <div className="diehao-wb-toast">{toastMsg}</div>}
     </div>
   );
 };
